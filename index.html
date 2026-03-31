@@ -1,413 +1,793 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+
+<html lang="en">
+
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.4">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px '.AppleSystemUIFontMonospaced'}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px '.AppleSystemUIFontMonospaced'; min-height: 15.0px}
-  </style>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Cape Town & Winelands 2026 Map</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+
+        body {
+
+            /* Replace the URL below with your own image link if desired */
+
+            background-image: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.6)), 
+
+                              url('https://images.unsplash.com/photo-1580619305218-8423a7ef79b4?q=80&w=2070&auto=format&fit=crop');
+
+            background-size: cover;
+
+            background-position: center;
+
+            background-attachment: fixed;
+
+            background-repeat: no-repeat;
+
+        }
+
+        #map { height: 550px; width: 100%; border-radius: 1.5rem; z-index: 1; background: rgba(255, 255, 255, 0.8); }
+
+        
+
+        /* Glassmorphism Effect for Cards */
+
+        .glass-card {
+
+            background: rgba(255, 255, 255, 0.85);
+
+            backdrop-filter: blur(12px);
+
+            -webkit-backdrop-filter: blur(12px);
+
+            border: 1px solid rgba(255, 255, 255, 0.3);
+
+        }
+
+
+
+        .custom-popup .leaflet-popup-content-wrapper { border-radius: 16px; padding: 6px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+
+        .custom-popup .leaflet-popup-content { font-family: ui-sans-serif, system-ui, sans-serif; }
+
+        .category-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+        
+
+        ::-webkit-scrollbar { width: 6px; }
+
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.4); border-radius: 10px; }
+
+        
+
+        @media (max-width: 768px) {
+
+            #map { height: 450px; }
+
+        }
+
+    </style>
+
 </head>
-<body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="en"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Cape Town &amp; Winelands 2026 Map&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>/* Replace the URL below with your own image link if desired */</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-image: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.6)),<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                              </span>url('https://images.unsplash.com/photo-1580619305218-8423a7ef79b4?q=80&amp;w=2070&amp;auto=format&amp;fit=crop');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-size: cover;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-position: center;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-attachment: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background-repeat: no-repeat;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>#map { height: 550px; width: 100%; border-radius: 1.5rem; z-index: 1; background: rgba(255, 255, 255, 0.8); }</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>/* Glassmorphism Effect for Cards */</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.glass-card {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>background: rgba(255, 255, 255, 0.85);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>backdrop-filter: blur(12px);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>-webkit-backdrop-filter: blur(12px);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>border: 1px solid rgba(255, 255, 255, 0.3);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>.custom-popup .leaflet-popup-content-wrapper { border-radius: 16px; padding: 6px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.custom-popup .leaflet-popup-content { font-family: ui-sans-serif, system-ui, sans-serif; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.category-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>::-webkit-scrollbar { width: 6px; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.4); border-radius: 10px; }</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>@media (max-width: 768px) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>#map { height: 450px; }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body class="min-h-screen font-sans text-slate-900 pb-20"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="max-w-6xl mx-auto p-4 md:p-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;header class="mb-12 text-center"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight italic drop-shadow-lg"&gt;Cape Town 2026 Guide&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-slate-100 max-w-2xl mx-auto text-lg italic drop-shadow-md"&gt;Curated Favorites &amp; Scenic Discoveries&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Main Interface --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12"&gt;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;!-- Sidebar --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="lg:col-span-1 space-y-4"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="glass-card p-5 rounded-3xl shadow-xl"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="font-bold mb-4 text-slate-800 text-xs uppercase tracking-widest text-slate-500"&gt;Categories&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="grid grid-cols-2 lg:grid-cols-1 gap-2"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button onclick="filterMap('all')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-white/50 transition text-xs font-semibold text-slate-700 focus:outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span class="category-dot bg-slate-400"&gt;&lt;/span&gt; All Places</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button onclick="filterMap('starred')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-yellow-50 transition text-xs font-semibold text-yellow-700 focus:outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span class="category-dot bg-yellow-500"&gt;&lt;/span&gt; ⭐ Favorites</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button onclick="filterMap('vineyard')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-purple-50 transition text-xs font-semibold text-purple-700 focus:outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span class="category-dot bg-purple-600"&gt;&lt;/span&gt; 🍷 Vineyards</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button onclick="filterMap('route')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-rose-50 transition text-xs font-semibold text-rose-700 focus:outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span class="category-dot bg-rose-500"&gt;&lt;/span&gt; 🏎️ Scenic Routes</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button onclick="filterMap('market')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-green-50 transition text-xs font-semibold text-green-700 focus:outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span class="category-dot bg-green-600"&gt;&lt;/span&gt; 🛍️ Markets</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;button onclick="filterMap('beach')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-blue-50 transition text-xs font-semibold text-blue-700 focus:outline-none"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span class="category-dot bg-blue-500"&gt;&lt;/span&gt; 🏝️ Beaches</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="glass-card p-5 rounded-3xl shadow-xl"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="font-bold mb-2 text-indigo-700 text-xs uppercase tracking-widest italic"&gt;April 2026 Tip 🗓️&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p class="text-xs text-slate-700 leading-relaxed font-medium"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>The &lt;strong&gt;Oranjezicht City Farm Market&lt;/strong&gt; Wednesday night session is the ultimate way to enjoy the atmosphere during the autumn transition.</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;!-- Map Area --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="lg:col-span-3"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="glass-card p-2 rounded-3xl shadow-2xl overflow-hidden relative"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div id="map"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Detail Lists Grid --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="detail-lists" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;!-- Dynamic Injection --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p2"><span class="Apple-converted-space">        </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;footer class="mt-20 text-center text-slate-200 text-sm border-t border-white/20 pt-10"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="drop-shadow-sm font-medium"&gt;© 2026 Cape Town Guide • Curated by Sara-Ellen&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="mt-2 italic font-medium drop-shadow-sm"&gt;Refined with personal favorites for April 2026 trip.&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/footer&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const locations = [</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Between Us 🌟",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9215, lng: 18.4173,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "CBD", best: "Saturday Lunch",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://betweenus.capetown/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Seasonal A La Carte in a heritage building. Absolute favorite for lunch."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Kloof Street House 🌟",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9301, lng: 18.4116,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "CBD", best: "Dinner &amp; Cocktails",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.kloofstreethouse.co.za",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Iconic garden vibe and cocktails. Great for a night out."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Ouzeri 🌟",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9234, lng: 18.4170,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "CBD", best: "Dinner",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.ouzeri.co.za/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Contemporary Greek &amp; Cypriot. High energy and great music."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Nice to Matcha 🍵",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9213, lng: 18.4165,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "Heritage Sq", best: "Matcha Fix",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://maps.app.goo.gl/dy8zrVmN5AUnZZC79",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Your primary matcha spot (at Heritage Square)."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Kanela Café ☕",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9161, lng: 18.3888,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "Sea Point", best: "Breakfast / Smoothies",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.instagram.com/kanelacafe_cpt/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Incredible shakes, smoothies, and breakfast vibes."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Moro Gelato 🍦",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9232, lng: 18.4190,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "CBD/Sea Point", best: "Anytime",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://morogelato.co.za/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Incredibly good Italian Gelato. A must-try favorite."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "The Fat Butcher 🌟",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9378, lng: 18.8602,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "50m", best: "Lunch / Early Dinner",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://fatbutcher.co.za/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Stellenbosch's premium steakhouse institution."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "La Colombe 🌟",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -34.0116, lng: 18.4235,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "20-25m", best: "Lunch (Daylight)",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.lacolombe.restaurant",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "World-class fine dining in a treehouse setting."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "CW at Tintswalo Atlantic 🌟",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "starred",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -34.0385, lng: 18.3565,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "25-30m", best: "Sunset Dinner",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.chefswarehouse.co.za/cw-tintswalo",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Ocean-edge fine dining. Truly special and highly recommended."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Oranjezicht City Farm Market",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "market",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9025, lng: 18.4140,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "5m", best: "Wed Night (5-9pm)",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://ozcf.co.za/market-day/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "The special Wednesday night session or Sat/Sun morning."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Steenberg Vineyards",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "vineyard",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -34.0712, lng: 18.4245,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "20m", best: "Mid-Afternoon",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.steenbergfarm.com",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Best spot for Bubbles (MCC) and terrace snacks."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Oldenburg Vineyards",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "vineyard",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9238, lng: 18.9325,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "55m", best: "2:30 PM",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.oldenburgvineyards.com",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Less hyped, deeply special vertical tasting."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Babylonstoren",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "vineyard",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.8245, lng: 18.9275,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "60m", best: "9:00 AM",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://babylonstoren.com",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Iconic gardens and farm-to-fork lunch."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "De Grendel",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "vineyard",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.8425, lng: 18.5725,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "25m", best: "Sunset (5:00 PM)",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://degrendel.co.za",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Best Bubbles and panoramic Table Mountain view."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Beau Constantia",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "vineyard",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -34.0045, lng: 18.4255,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "20m", best: "4:00 PM",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.beauconstantia.com",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Glass-walled tasting room with sweeping valley views."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Clifton 4th",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "beach",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9385, lng: 18.3765,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "10-15m", best: "Early Afternoon",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.capetown.travel/beaches/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Volleyball &amp; social vibes. Best shelter from the wind."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Llandudno Beach",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "beach",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -34.0085, lng: 18.3415,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "25m", best: "Sunset",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.capetown.travel/beaches/",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Rugged beauty &amp; spectacular sunsets. Voted favorite beach."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Lion's Head",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "trail",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9348, lng: 18.3890,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "10m", best: "Sunset Hike",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://www.sanparks.org/parks/table-mountain",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Preferred for sunset over sunrise. 90-min hike up."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Cape Cobra Hire",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "extras",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>lat: -33.9255, lng: 18.4125,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>time: "CBD", best: "Full Day Rental",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>link: "https://capecobrahire.com",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "Classic AC Cobra rental for the most spectacular scenic drives."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const routes = [</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Victoria Road (Scenic Coastline)",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "route",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>coords: [</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>[-33.9514, 18.3788], // Camps Bay</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>[-33.9669, 18.3639], // Bakoven</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>[-34.0085, 18.3415]<span class="Apple-converted-space">  </span>// Llandudno</p>
-<p class="p1"><span class="Apple-converted-space">                </span>],</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "A breathtaking coastal cruise route along the Atlantic Seaboard."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>},</p>
-<p class="p1"><span class="Apple-converted-space">            </span>{</p>
-<p class="p1"><span class="Apple-converted-space">                </span>name: "Chapman's Peak Drive",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>category: "route",</p>
-<p class="p1"><span class="Apple-converted-space">                </span>coords: [</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>[-34.0385, 18.3565], // Hout Bay</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>[-34.0535, 18.3635], // Peak</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>[-34.1250, 18.3615]<span class="Apple-converted-space">  </span>// Noordhoek</p>
-<p class="p1"><span class="Apple-converted-space">                </span>],</p>
-<p class="p1"><span class="Apple-converted-space">                </span>desc: "One of the most spectacular scenic mountain passes in the world."</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>const catConfig = {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>starred: { color: '#eab308', label: 'Favorites' },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>vineyard: { color: '#9333ea', label: 'Vineyards' },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>route: { color: '#f43f5e', label: 'Scenic Routes' },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>market: { color: '#16a34a', label: 'Markets' },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>beach: { color: '#3b82f6', label: 'Beaches' },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>trail: { color: '#ea580c', label: 'Trails' },</p>
-<p class="p1"><span class="Apple-converted-space">            </span>extras: { color: '#334155', label: 'Extras' }</p>
-<p class="p1"><span class="Apple-converted-space">        </span>};</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>let map;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let activeMarkers = [];</p>
-<p class="p1"><span class="Apple-converted-space">        </span>let activePolylines = [];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function initMap() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (typeof L === 'undefined') return;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>map = L.map('map', {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>scrollWheelZoom: false,</p>
-<p class="p1"><span class="Apple-converted-space">                </span>tap: true<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>}).setView([-33.94, 18.42], 11);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>attribution: '&amp;copy; OpenStreetMap'</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}).addTo(map);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>renderMap();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>buildLists();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>setTimeout(() =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>map.invalidateSize();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>}, 500);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function renderMap(filter = 'all') {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (!map) return;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>activeMarkers.forEach(m =&gt; map.removeLayer(m));</p>
-<p class="p1"><span class="Apple-converted-space">            </span>activePolylines.forEach(p =&gt; map.removeLayer(p));</p>
-<p class="p1"><span class="Apple-converted-space">            </span>activeMarkers = [];</p>
-<p class="p1"><span class="Apple-converted-space">            </span>activePolylines = [];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>routes.forEach(route =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>if (filter === 'all' || filter === 'route') {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>const poly = L.polyline(route.coords, {</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>color: '#f43f5e',</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>weight: 4,</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>opacity: 0.6,</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>dashArray: '8, 8'</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>}).addTo(map);</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>poly.bindPopup(`&lt;strong&gt;${route.name}&lt;/strong&gt;&lt;br&gt;&lt;small&gt;${route.desc}&lt;/small&gt;`);</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>activePolylines.push(poly);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">            </span>locations.forEach(loc =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>if (filter !== 'all' &amp;&amp; loc.category !== filter) return;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const color = catConfig[loc.category].color;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const marker = L.circleMarker([loc.lat, loc.lng], {</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>radius: 9, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.9</p>
-<p class="p1"><span class="Apple-converted-space">                </span>}).addTo(map);</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">                </span>marker.bindPopup(`</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div class="custom-popup min-w-[200px] p-1 font-sans"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h4 class="font-bold text-slate-900 text-sm mb-1"&gt;${loc.name}&lt;/h4&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p class="text-[11px] text-slate-500 mb-2 leading-tight"&gt;${loc.desc}&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div class="flex flex-col gap-1 text-[10px] border-t pt-2 uppercase font-bold text-slate-400"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="flex justify-between"&gt;&lt;span&gt;🚗 Travel:&lt;/span&gt; &lt;span&gt;${loc.time}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div class="flex justify-between"&gt;&lt;span&gt;⏰ Best:&lt;/span&gt; &lt;span&gt;${loc.best}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;a href="${loc.link}" target="_blank" class="block mt-4 text-center bg-slate-900 text-white py-2 rounded-xl text-[10px] font-bold hover:bg-slate-800 transition"&gt;Visit Site&lt;/a&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>`);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>activeMarkers.push(marker);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function filterMap(cat) {<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>renderMap(cat);<span class="Apple-converted-space"> </span></p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>function buildLists() {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>const container = document.getElementById('detail-lists');</p>
-<p class="p1"><span class="Apple-converted-space">            </span>if (!container) return;</p>
-<p class="p2"><span class="Apple-converted-space">            </span></p>
-<p class="p1"><span class="Apple-converted-space">            </span>container.innerHTML = '';</p>
-<p class="p1"><span class="Apple-converted-space">            </span>Object.entries(catConfig).forEach(([key, config]) =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const items = locations.filter(l =&gt; l.category === key);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>const rtItems = routes.filter(r =&gt; r.category === key);</p>
-<p class="p1"><span class="Apple-converted-space">                </span>if (items.length === 0 &amp;&amp; rtItems.length === 0) return;</p>
-<p class="p2"><span class="Apple-converted-space">                </span></p>
-<p class="p1"><span class="Apple-converted-space">                </span>const card = document.createElement('div');</p>
-<p class="p1"><span class="Apple-converted-space">                </span>card.className = "glass-card p-6 rounded-3xl shadow-xl h-fit mb-8";</p>
-<p class="p1"><span class="Apple-converted-space">                </span>card.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 class="font-black text-slate-900 mb-5 border-b border-slate-200 pb-3 flex items-center gap-2 uppercase text-xs tracking-widest"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span class="w-3 h-3 rounded-full" style="background:${config.color}"&gt;&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>${config.label}</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;ul class="space-y-5"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                        </span>${[...items, ...rtItems].map(loc =&gt; `</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;li&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                                </span>&lt;a href="${loc.link || '#'}" target="_blank" class="font-bold text-slate-900 hover:text-indigo-700 transition block text-sm"&gt;${loc.name}&lt;/a&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                                </span>&lt;p class="text-xs text-slate-600 mt-1 leading-relaxed font-medium"&gt;${loc.desc}&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">                                </span>${loc.best ? `&lt;div class="flex justify-between text-[9px] text-slate-500 font-bold uppercase mt-2"&gt;&lt;span&gt;${loc.best}&lt;/span&gt;&lt;span&gt;${loc.time}&lt;/span&gt;&lt;/div&gt;` : ''}</p>
-<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/li&gt;`).join('')}</p>
-<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/ul&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">                </span>container.appendChild(card);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>});</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>window.onload = initMap;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+<body class="min-h-screen font-sans text-slate-900 pb-20">
+
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+
+        <header class="mb-12 text-center">
+
+            <h1 class="text-4xl font-extrabold text-white mb-2 tracking-tight italic drop-shadow-lg">Cape Town 2026 Guide</h1>
+
+            <p class="text-slate-100 max-w-2xl mx-auto text-lg italic drop-shadow-md">Curated Favorites & Scenic Discoveries</p>
+
+        </header>
+
+
+
+        <!-- Main Interface -->
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-12">
+
+            
+
+            <!-- Sidebar -->
+
+            <div class="lg:col-span-1 space-y-4">
+
+                <div class="glass-card p-5 rounded-3xl shadow-xl">
+
+                    <h3 class="font-bold mb-4 text-slate-800 text-xs uppercase tracking-widest text-slate-500">Categories</h3>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-2">
+
+                        <button onclick="filterMap('all')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-white/50 transition text-xs font-semibold text-slate-700 focus:outline-none">
+
+                            <span class="category-dot bg-slate-400"></span> All Places
+
+                        </button>
+
+                        <button onclick="filterMap('starred')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-yellow-50 transition text-xs font-semibold text-yellow-700 focus:outline-none">
+
+                            <span class="category-dot bg-yellow-500"></span> ⭐ Favorites
+
+                        </button>
+
+                        <button onclick="filterMap('vineyard')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-purple-50 transition text-xs font-semibold text-purple-700 focus:outline-none">
+
+                            <span class="category-dot bg-purple-600"></span> 🍷 Vineyards
+
+                        </button>
+
+                        <button onclick="filterMap('route')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-rose-50 transition text-xs font-semibold text-rose-700 focus:outline-none">
+
+                            <span class="category-dot bg-rose-500"></span> 🏎️ Scenic Routes
+
+                        </button>
+
+                        <button onclick="filterMap('market')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-green-50 transition text-xs font-semibold text-green-700 focus:outline-none">
+
+                            <span class="category-dot bg-green-600"></span> 🛍️ Markets
+
+                        </button>
+
+                        <button onclick="filterMap('beach')" class="flex items-center w-full px-3 py-2 rounded-xl hover:bg-blue-50 transition text-xs font-semibold text-blue-700 focus:outline-none">
+
+                            <span class="category-dot bg-blue-500"></span> 🏝️ Beaches
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="glass-card p-5 rounded-3xl shadow-xl">
+
+                    <h3 class="font-bold mb-2 text-indigo-700 text-xs uppercase tracking-widest italic">April 2026 Tip 🗓️</h3>
+
+                    <p class="text-xs text-slate-700 leading-relaxed font-medium">
+
+                        The <strong>Oranjezicht City Farm Market</strong> Wednesday night session is the ultimate way to enjoy the atmosphere during the autumn transition.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Map Area -->
+
+            <div class="lg:col-span-3">
+
+                <div class="glass-card p-2 rounded-3xl shadow-2xl overflow-hidden relative">
+
+                    <div id="map"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Detail Lists Grid -->
+
+        <div id="detail-lists" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <!-- Dynamic Injection -->
+
+        </div>
+
+        
+
+        <footer class="mt-20 text-center text-slate-200 text-sm border-t border-white/20 pt-10">
+
+            <p class="drop-shadow-sm font-medium">© 2026 Cape Town Guide • Curated by Sara-Ellen</p>
+
+            <p class="mt-2 italic font-medium drop-shadow-sm">Refined with personal favorites for April 2026 trip.</p>
+
+        </footer>
+
+    </div>
+
+
+
+    <script>
+
+        const locations = [
+
+            {
+
+                name: "Between Us 🌟",
+
+                category: "starred",
+
+                lat: -33.9215, lng: 18.4173,
+
+                time: "CBD", best: "Saturday Lunch",
+
+                link: "https://betweenus.capetown/",
+
+                desc: "Seasonal A La Carte in a heritage building. Absolute favorite for lunch."
+
+            },
+
+            {
+
+                name: "Kloof Street House 🌟",
+
+                category: "starred",
+
+                lat: -33.9301, lng: 18.4116,
+
+                time: "CBD", best: "Dinner & Cocktails",
+
+                link: "https://www.kloofstreethouse.co.za",
+
+                desc: "Iconic garden vibe and cocktails. Great for a night out."
+
+            },
+
+            {
+
+                name: "Ouzeri 🌟",
+
+                category: "starred",
+
+                lat: -33.9234, lng: 18.4170,
+
+                time: "CBD", best: "Dinner",
+
+                link: "https://www.ouzeri.co.za/",
+
+                desc: "Contemporary Greek & Cypriot. High energy and great music."
+
+            },
+
+            {
+
+                name: "Nice to Matcha 🍵",
+
+                category: "starred",
+
+                lat: -33.9213, lng: 18.4165,
+
+                time: "Heritage Sq", best: "Matcha Fix",
+
+                link: "https://maps.app.goo.gl/dy8zrVmN5AUnZZC79",
+
+                desc: "Your primary matcha spot (at Heritage Square)."
+
+            },
+
+            {
+
+                name: "Kanela Café ☕",
+
+                category: "starred",
+
+                lat: -33.9161, lng: 18.3888,
+
+                time: "Sea Point", best: "Breakfast / Smoothies",
+
+                link: "https://www.instagram.com/kanelacafe_cpt/",
+
+                desc: "Incredible shakes, smoothies, and breakfast vibes."
+
+            },
+
+            {
+
+                name: "Moro Gelato 🍦",
+
+                category: "starred",
+
+                lat: -33.9232, lng: 18.4190,
+
+                time: "CBD/Sea Point", best: "Anytime",
+
+                link: "https://morogelato.co.za/",
+
+                desc: "Incredibly good Italian Gelato. A must-try favorite."
+
+            },
+
+            {
+
+                name: "The Fat Butcher 🌟",
+
+                category: "starred",
+
+                lat: -33.9378, lng: 18.8602,
+
+                time: "50m", best: "Lunch / Early Dinner",
+
+                link: "https://fatbutcher.co.za/",
+
+                desc: "Stellenbosch's premium steakhouse institution."
+
+            },
+
+            {
+
+                name: "La Colombe 🌟",
+
+                category: "starred",
+
+                lat: -34.0116, lng: 18.4235,
+
+                time: "20-25m", best: "Lunch (Daylight)",
+
+                link: "https://www.lacolombe.restaurant",
+
+                desc: "World-class fine dining in a treehouse setting."
+
+            },
+
+            {
+
+                name: "CW at Tintswalo Atlantic 🌟",
+
+                category: "starred",
+
+                lat: -34.0385, lng: 18.3565,
+
+                time: "25-30m", best: "Sunset Dinner",
+
+                link: "https://www.chefswarehouse.co.za/cw-tintswalo",
+
+                desc: "Ocean-edge fine dining. Truly special and highly recommended."
+
+            },
+
+            {
+
+                name: "Oranjezicht City Farm Market",
+
+                category: "market",
+
+                lat: -33.9025, lng: 18.4140,
+
+                time: "5m", best: "Wed Night (5-9pm)",
+
+                link: "https://ozcf.co.za/market-day/",
+
+                desc: "The special Wednesday night session or Sat/Sun morning."
+
+            },
+
+            {
+
+                name: "Steenberg Vineyards",
+
+                category: "vineyard",
+
+                lat: -34.0712, lng: 18.4245,
+
+                time: "20m", best: "Mid-Afternoon",
+
+                link: "https://www.steenbergfarm.com",
+
+                desc: "Best spot for Bubbles (MCC) and terrace snacks."
+
+            },
+
+            {
+
+                name: "Oldenburg Vineyards",
+
+                category: "vineyard",
+
+                lat: -33.9238, lng: 18.9325,
+
+                time: "55m", best: "2:30 PM",
+
+                link: "https://www.oldenburgvineyards.com",
+
+                desc: "Less hyped, deeply special vertical tasting."
+
+            },
+
+            {
+
+                name: "Babylonstoren",
+
+                category: "vineyard",
+
+                lat: -33.8245, lng: 18.9275,
+
+                time: "60m", best: "9:00 AM",
+
+                link: "https://babylonstoren.com",
+
+                desc: "Iconic gardens and farm-to-fork lunch."
+
+            },
+
+            {
+
+                name: "De Grendel",
+
+                category: "vineyard",
+
+                lat: -33.8425, lng: 18.5725,
+
+                time: "25m", best: "Sunset (5:00 PM)",
+
+                link: "https://degrendel.co.za",
+
+                desc: "Best Bubbles and panoramic Table Mountain view."
+
+            },
+
+            {
+
+                name: "Beau Constantia",
+
+                category: "vineyard",
+
+                lat: -34.0045, lng: 18.4255,
+
+                time: "20m", best: "4:00 PM",
+
+                link: "https://www.beauconstantia.com",
+
+                desc: "Glass-walled tasting room with sweeping valley views."
+
+            },
+
+            {
+
+                name: "Clifton 4th",
+
+                category: "beach",
+
+                lat: -33.9385, lng: 18.3765,
+
+                time: "10-15m", best: "Early Afternoon",
+
+                link: "https://www.capetown.travel/beaches/",
+
+                desc: "Volleyball & social vibes. Best shelter from the wind."
+
+            },
+
+            {
+
+                name: "Llandudno Beach",
+
+                category: "beach",
+
+                lat: -34.0085, lng: 18.3415,
+
+                time: "25m", best: "Sunset",
+
+                link: "https://www.capetown.travel/beaches/",
+
+                desc: "Rugged beauty & spectacular sunsets. Voted favorite beach."
+
+            },
+
+            {
+
+                name: "Lion's Head",
+
+                category: "trail",
+
+                lat: -33.9348, lng: 18.3890,
+
+                time: "10m", best: "Sunset Hike",
+
+                link: "https://www.sanparks.org/parks/table-mountain",
+
+                desc: "Preferred for sunset over sunrise. 90-min hike up."
+
+            },
+
+            {
+
+                name: "Cape Cobra Hire",
+
+                category: "extras",
+
+                lat: -33.9255, lng: 18.4125,
+
+                time: "CBD", best: "Full Day Rental",
+
+                link: "https://capecobrahire.com",
+
+                desc: "Classic AC Cobra rental for the most spectacular scenic drives."
+
+            }
+
+        ];
+
+
+
+        const routes = [
+
+            {
+
+                name: "Victoria Road (Scenic Coastline)",
+
+                category: "route",
+
+                coords: [
+
+                    [-33.9514, 18.3788], // Camps Bay
+
+                    [-33.9669, 18.3639], // Bakoven
+
+                    [-34.0085, 18.3415]  // Llandudno
+
+                ],
+
+                desc: "A breathtaking coastal cruise route along the Atlantic Seaboard."
+
+            },
+
+            {
+
+                name: "Chapman's Peak Drive",
+
+                category: "route",
+
+                coords: [
+
+                    [-34.0385, 18.3565], // Hout Bay
+
+                    [-34.0535, 18.3635], // Peak
+
+                    [-34.1250, 18.3615]  // Noordhoek
+
+                ],
+
+                desc: "One of the most spectacular scenic mountain passes in the world."
+
+            }
+
+        ];
+
+
+
+        const catConfig = {
+
+            starred: { color: '#eab308', label: 'Favorites' },
+
+            vineyard: { color: '#9333ea', label: 'Vineyards' },
+
+            route: { color: '#f43f5e', label: 'Scenic Routes' },
+
+            market: { color: '#16a34a', label: 'Markets' },
+
+            beach: { color: '#3b82f6', label: 'Beaches' },
+
+            trail: { color: '#ea580c', label: 'Trails' },
+
+            extras: { color: '#334155', label: 'Extras' }
+
+        };
+
+
+
+        let map;
+
+        let activeMarkers = [];
+
+        let activePolylines = [];
+
+
+
+        function initMap() {
+
+            if (typeof L === 'undefined') return;
+
+
+
+            map = L.map('map', { 
+
+                scrollWheelZoom: false,
+
+                tap: true 
+
+            }).setView([-33.94, 18.42], 11);
+
+
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+
+                attribution: '&copy; OpenStreetMap'
+
+            }).addTo(map);
+
+
+
+            renderMap();
+
+            buildLists();
+
+
+
+            setTimeout(() => {
+
+                map.invalidateSize();
+
+            }, 500);
+
+        }
+
+
+
+        function renderMap(filter = 'all') {
+
+            if (!map) return;
+
+            
+
+            activeMarkers.forEach(m => map.removeLayer(m));
+
+            activePolylines.forEach(p => map.removeLayer(p));
+
+            activeMarkers = [];
+
+            activePolylines = [];
+
+
+
+            routes.forEach(route => {
+
+                if (filter === 'all' || filter === 'route') {
+
+                    const poly = L.polyline(route.coords, {
+
+                        color: '#f43f5e',
+
+                        weight: 4,
+
+                        opacity: 0.6,
+
+                        dashArray: '8, 8'
+
+                    }).addTo(map);
+
+                    poly.bindPopup(`<strong>${route.name}</strong><br><small>${route.desc}</small>`);
+
+                    activePolylines.push(poly);
+
+                }
+
+            });
+
+
+
+            locations.forEach(loc => {
+
+                if (filter !== 'all' && loc.category !== filter) return;
+
+                const color = catConfig[loc.category].color;
+
+                const marker = L.circleMarker([loc.lat, loc.lng], {
+
+                    radius: 9, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.9
+
+                }).addTo(map);
+
+
+
+                marker.bindPopup(`
+
+                    <div class="custom-popup min-w-[200px] p-1 font-sans">
+
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">${loc.name}</h4>
+
+                        <p class="text-[11px] text-slate-500 mb-2 leading-tight">${loc.desc}</p>
+
+                        <div class="flex flex-col gap-1 text-[10px] border-t pt-2 uppercase font-bold text-slate-400">
+
+                            <div class="flex justify-between"><span>🚗 Travel:</span> <span>${loc.time}</span></div>
+
+                            <div class="flex justify-between"><span>⏰ Best:</span> <span>${loc.best}</span></div>
+
+                        </div>
+
+                        <a href="${loc.link}" target="_blank" class="block mt-4 text-center bg-slate-900 text-white py-2 rounded-xl text-[10px] font-bold hover:bg-slate-800 transition">Visit Site</a>
+
+                    </div>
+
+                `);
+
+                activeMarkers.push(marker);
+
+            });
+
+        }
+
+
+
+        function filterMap(cat) { 
+
+            renderMap(cat); 
+
+        }
+
+
+
+        function buildLists() {
+
+            const container = document.getElementById('detail-lists');
+
+            if (!container) return;
+
+            
+
+            container.innerHTML = '';
+
+            Object.entries(catConfig).forEach(([key, config]) => {
+
+                const items = locations.filter(l => l.category === key);
+
+                const rtItems = routes.filter(r => r.category === key);
+
+                if (items.length === 0 && rtItems.length === 0) return;
+
+                
+
+                const card = document.createElement('div');
+
+                card.className = "glass-card p-6 rounded-3xl shadow-xl h-fit mb-8";
+
+                card.innerHTML = `
+
+                    <h3 class="font-black text-slate-900 mb-5 border-b border-slate-200 pb-3 flex items-center gap-2 uppercase text-xs tracking-widest">
+
+                        <span class="w-3 h-3 rounded-full" style="background:${config.color}"></span>
+
+                        ${config.label}
+
+                    </h3>
+
+                    <ul class="space-y-5">
+
+                        ${[...items, ...rtItems].map(loc => `
+
+                            <li>
+
+                                <a href="${loc.link || '#'}" target="_blank" class="font-bold text-slate-900 hover:text-indigo-700 transition block text-sm">${loc.name}</a>
+
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed font-medium">${loc.desc}</p>
+
+                                ${loc.best ? `<div class="flex justify-between text-[9px] text-slate-500 font-bold uppercase mt-2"><span>${loc.best}</span><span>${loc.time}</span></div>` : ''}
+
+                            </li>`).join('')}
+
+                    </ul>`;
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+
+        window.onload = initMap;
+
+    </script>
+
 </body>
+
 </html>
